@@ -61,7 +61,7 @@ main{max-width:1312px;margin:auto;padding:14px 16px 60px}
 textarea{min-height:110px;line-height:2.2}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px}
 #q{flex:1 1 200px;width:auto}
-.gk button{width:100%}.foot a{color:light-dark(#1f3a9e,#c3cdff)}#gs{font-weight:400}.pri{background:var(--blue);color:#fff;border-color:transparent}
+.gk button{width:100%}.foot a{color:light-dark(#1f3a9e,#c3cdff)}#gs{font-weight:400}#wipe{color:light-dark(#9b1c1c,#ffb4ab);border-color:currentColor}#wipe[data-s]{background:#9b1c1c;color:#fff}button:disabled{opacity:.5;cursor:default}.pri{background:var(--blue);color:#fff;border-color:transparent}
 details{border-block:1px solid var(--rule);padding:4px 0}summary{cursor:pointer;min-height:44px}
 @media(max-width:620px){.set{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -72,8 +72,7 @@ details{border-block:1px solid var(--rule);padding:4px 0}summary{cursor:pointer;
 <div class="set">
 <label>پٹواری کا نام، ہر انتقال میں خود لگے گا<input id="pat" autocomplete="off" placeholder="نام لکھیں"><select id="ps" hidden></select></label>
 </div>
-<details class="type"><summary>بولنے کے بجائے لکھ کر یا پیسٹ کر کے</summary><label for="txt">ایک یا زیادہ انتقالات</label><textarea id="txt"></textarea><button id="send" class="pri">درج کریں</button></details>
-<div class="tools"><input id="q" type="search" placeholder="نمبر یا نام تلاش کریں" aria-label="تلاش"><button id="xl" class="pri">Excel فائل</button><button id="cp">Google Sheet کے لیے کاپی</button><button id="un">آخری مٹانا واپس</button></div>
+<div class="tools"><input id="q" type="search" placeholder="نمبر یا نام تلاش کریں" aria-label="تلاش"><button id="xl" class="pri">Excel فائل</button><button id="cp">Google Sheet کے لیے کاپی</button><button id="un">آخری مٹانا واپس</button><button id="wipe">سارے مٹا دیں</button></div>
 <style>
 .scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:1640px;font-size:15px}
@@ -216,7 +215,7 @@ $('mdl').onchange=()=>store.set('mdl',$('mdl').value);
 /* ---------- storage ---------- */
 const persist=()=>{if(!store.set('rows',[...rows.values()].map(({fresh,...d})=>d)))say('فون یا براؤزر میں محفوظ نہیں ہو سکا۔ ابھی Excel فائل نکال لیں۔')};
 async function save(r){rows.set(r.id,r);if(!r.cont)for(const x of same(r))if(x.cont&&x.no!==r.no)rows.set(x.id,{...x,no:r.no,fresh:0});draw();persist()}
-async function drop(r){gone=[r];const next=r.cont?null:same(r).find(x=>x.cont);if(next){gone=same(r);const n={...next,cont:0,g:0,status:r.status,date:r.date,note:next.note==='-'?r.note:next.note,fresh:0};for(const x of gone)if(x.cont&&x!==next)rows.set(x.id,{...x,g:n.seq});rows.set(n.id,n)}rows.delete(r.id);draw();persist()}
+async function drop(r){store.set('gone',null);gone=[r];const next=r.cont?null:same(r).find(x=>x.cont);if(next){gone=same(r);const n={...next,cont:0,g:0,status:r.status,date:r.date,note:next.note==='-'?r.note:next.note,fresh:0};for(const x of gone)if(x.cont&&x!==next)rows.set(x.id,{...x,g:n.seq});rows.set(n.id,n)}rows.delete(r.id);draw();persist()}
 
 /* ---------- drawing ---------- */
 const trs=new Map,dmy=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('-'):d;
@@ -238,7 +237,7 @@ function draw(){
   t.classList.toggle('cont',!!r.cont);t.title='بولا گیا: '+(r.src||'');
   for(const d of t.children){const k=d.dataset.k;if(!k)continue;d.classList.toggle('q',(r.q||[]).includes(k));if(k==='status'){const e=d.firstChild;if(r.cont&&!e.querySelector('[value="-"]'))e.append(new Option('-','-'));if(!r.cont)e.querySelector('[value="-"]')?.remove();e.value=r.cont&&r[k]==='-'?'-':stat(r[k]);continue}if(d!==document.activeElement){const v=DATES.has(k)?dmy(r[k]||''):r[k]||'';if(d.textContent!==v)d.textContent=v}}
   const at=prev?prev.nextSibling:$('rows').firstChild;if(at!==t)$('rows').insertBefore(t,at);prev=t}
- $('none').hidden=!!(rows.size||jobs.length);$('un').disabled=!gone}
+ $('none').hidden=!!(rows.size||jobs.length);$('un').disabled=!gone;$('wipe').disabled=!(rows.size||jobs.length);calm()}
 
 const keyed=()=>{if(store.get('key',''))return true;$('gd').open=true;say('پہلے اپنی Gemini key ڈالیں۔ ہاتھ سے لکھنے کے لیے key کی ضرورت نہیں۔');$('key').focus();return false};
 const named=()=>{if($('pat').value.trim())return true;const l=!$('ps').hidden,e=$(l?'ps':'pat');say('پہلے پٹواری کا نام '+(l?'چنیں۔ ایک بار چننا':'لکھیں۔ ایک بار لکھنا')+' کافی ہے، پھر ہر انتقال میں خود لگتا رہے گا۔');e.focus();e.scrollIntoView({block:'center'});return false};
@@ -265,10 +264,14 @@ $('mic').onclick=()=>{if(listening){setMic(false);try{rec.stop()}catch{}setTimeo
 $('next').onclick=flush;
 
 /* ---------- other inputs ---------- */
-$('send').onclick=()=>{if(!named()||!keyed())return;const t=$('txt').value.trim();if(t){feedAll(t);$('txt').value=''}};
 $('demo').onclick=()=>keyed()&&['انتقال نمبر پچاس ہزار ایک کیبل نمبر اٹھتیس بیس نام بایا احمد دین ول کریم بخش قوم رائیں نام مشتری سلیم اختر ول نور محمد قوم کھوکھر رقبہ تین مرلے بے بذریعہ رجسٹری منظور شدہ اکتیس آٹھ دو ہزار بارہ','پچاس ہزار دو کیورڈ نمبر دس چونتیس وراثت نام بایا غلام رسول ولد شیر محمد قوم بھٹی مشتری مسمات زینب بی بی ایک بٹا آٹھ حصہ بیوہ محمد اکمل محمد اجمل پسران بحصہ برابر غلام رسول قوم بھٹی منظور شدہ آٹھ نو دو ہزار بارہ','پچاس ہزار تین کیون نمبر ایک نام بایا ارشد علی ولد برکت علی قوم مغل نام مشتری شازیہ پروین زوجہ عمران علی قوم راجپوت رقبہ دو مرلے ساڑھے چار سو سائی بے بذریعہ رجسٹری منظور شدہ اکتیس آٹھ دو ہزار بارہ فرد بے جاری ہے پندرہ چار دو ہزار بائیس کو'].forEach(t=>add(t));
 $('q').oninput=draw;
-$('un').onclick=async()=>{if(gone){const g=gone;gone=null;for(const r of g)rows.set(r.id,r);for(const r of g)await save(r)}};
+let wt=0;const calm=()=>{clearTimeout(wt);const b=$('wipe');delete b.dataset.s;b.textContent='سارے مٹا دیں'};
+$('wipe').onclick=()=>{const b=$('wipe');if(listening||jobs.some(j=>j.state!=='bad')){say('ابھی انتقال بولے یا لکھے جا رہے ہیں۔ پہلے بولنا بند کریں اور سب لکھے جانے دیں، پھر مٹائیں۔');return}
+ if(!b.dataset.s){b.dataset.s=1;b.textContent='واقعی سارے مٹائیں؟ ('+new Set([...rows.values()].map(r=>r.no)).size+' انتقالات)';wt=setTimeout(calm,6000);return}
+ const all=[...rows.values()].map(({fresh,...d})=>d);if(all.length){gone={all};store.set('gone',null)}rows.clear();jobs=[];spoken=done=0;keep();persist();const ok=!all.length||store.set('gone',gone);draw();
+ say(all.length?'سارے اندراج مٹا دیے گئے۔ غلطی سے مٹے ہوں تو ”آخری مٹانا واپس“ دبائیں'+(ok?'۔':'، صفحہ بند کرنے سے پہلے۔'):'')};
+$('un').onclick=async()=>{if(gone){const g=gone;gone=null;if(g.all){for(const r of g.all)rows.set(r.id,r);store.set('gone',null);say('');draw();persist();return}for(const r of g)rows.set(r.id,r);for(const r of g)await save(r)}};
 for(const i of['pat']){$(i).value=store.get(i,'');$(i).oninput=()=>{store.set(i,$(i).value);if(i==='pat'&&$('msg').textContent.startsWith('پہلے پٹواری'))say('')}}
 
 /* ---------- hand entry and edit form ---------- */
@@ -323,7 +326,7 @@ $('xl').onclick=async()=>{if(!rows.size){say('ابھی کوئی انتقال د�
 /* ---------- start ---------- */
 for(const r of store.get('rows',[]))rows.set(r.id,r);models(store.get('ml',FIRST));$('key').value=store.get('key','');gstate(store.get('key','')?'✓':'پہلے یہاں key ڈالیں');$('gd').open=!store.get('key','');navigator.storage?.persist?.();
 buf=store.get('buf','');$('fin').textContent=buf;
-for(const j of store.get('jobs',[])){jobs.push({id:seq(),text:j.text,state:'bad',err:'پچھلی بار رہ گیا تھا'});spoken++}
+gone=store.get('gone',null);for(const j of store.get('jobs',[])){jobs.push({id:seq(),text:j.text,state:'bad',err:'پچھلی بار رہ گیا تھا'});spoken++}
 draw();
 }
 </script>
