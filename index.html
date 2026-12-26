@@ -70,7 +70,7 @@ details{border-block:1px solid var(--rule);padding:4px 0}summary{cursor:pointer;
 <div class="set gk"><label>Gemini API key<input id="key" type="password" autocomplete="off" class="n" placeholder="AI Studio سے کاپی کر کے یہاں پیسٹ کریں"></label><label>ماڈل<select id="mdl" class="n"></select></label><label>&nbsp;<button id="chk" class="pri" type="button">key چیک کر کے محفوظ کریں</button></label></div>
 <p class="foot">key مفت بنتی ہے: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> کھولیں، اپنے Gmail سے داخل ہوں، Create API key دبائیں اور کاپی کر لیں۔ ہر شخص اپنی key بنائے، کسی کو نہ دے۔ key صرف اسی فون یا کمپیوٹر میں رہتی ہے۔</p></details>
 <div class="set">
-<label>پٹواری کا نام، ہر انتقال میں خود لگے گا<input id="pat" autocomplete="off" placeholder="نام لکھیں"></label>
+<label>پٹواری کا نام، ہر انتقال میں خود لگے گا<input id="pat" autocomplete="off" placeholder="نام لکھیں"><select id="ps" hidden></select></label>
 <label>کیفیت، اگر نہ بولی جائے<select id="dst"><option value="">خالی رہے</option><option>منظور شدہ</option><option>نامنظور شدہ</option><option>منسوخ شدہ</option><option>زیر فیصلہ</option></select></label>
 <label>تاریخ فیصلہ، اگر نہ بولی جائے<input id="ddt" type="date" class="n"></label>
 </div>
@@ -244,7 +244,7 @@ function draw(){
  $('none').hidden=!!(rows.size||jobs.length);$('un').disabled=!gone}
 
 const keyed=()=>{if(store.get('key',''))return true;$('gd').open=true;say('پہلے اپنی Gemini key ڈالیں۔ ہاتھ سے لکھنے کے لیے key کی ضرورت نہیں۔');$('key').focus();return false};
-const named=()=>{if($('pat').value.trim())return true;say('پہلے پٹواری کا نام لکھیں۔ ایک بار لکھنا کافی ہے، پھر ہر انتقال میں خود لگتا رہے گا۔');$('pat').focus();$('pat').scrollIntoView({block:'center'});return false};
+const named=()=>{if($('pat').value.trim())return true;const l=!$('ps').hidden,e=$(l?'ps':'pat');say('پہلے پٹواری کا نام '+(l?'چنیں۔ ایک بار چننا':'لکھیں۔ ایک بار لکھنا')+' کافی ہے، پھر ہر انتقال میں خود لگتا رہے گا۔');e.focus();e.scrollIntoView({block:'center'});return false};
 /* ---------- speech ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,MARK=/(?:اس\s*سے\s*)?اگل[اہی]\s*(?:انتقال)?\s*(?:نمبر)?/g;
 function feed(t){buf=(buf+' '+t).trim();let m,cut=-1,ends=[];MARK.lastIndex=0;while(m=MARK.exec(buf))ends.push([m.index,MARK.lastIndex]);
@@ -278,6 +278,12 @@ for(const i of['pat','dst','ddt']){$(i).value=store.get(i,'');$(i).oninput=()=>{
 let editing=null,under=null;const AR=['a1','a2'],box=(k,i)=>$('f-'+k+'-'+i),four=[0,1,2,3];
 const spread=()=>{for(const k of AR){const v=$('f-'+k).value,m=/^\d+(\.\d+)?(-\d+(\.\d+)?){2,3}$/.test(v)?v.split('-'):[];for(const i of four){box(k,i).value=m[i]??'';box(k,i).placeholder=v&&v!=='-'&&!m.length?'؟':'0'}}};
 const join=k=>{const p=four.map(i=>box(k,i).value.trim());$('f-'+k).value=p.some(Boolean)?p.map(x=>x||'0').slice(0,+p[3]?4:3).join('-'):''};
+function pats(){let p=store.get('pats',null);
+ const m=location.hash.match(/^#n=([\w-]+)/);if(m)try{const [t,...n]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(n.length&&n.every(x=>typeof x==='string')&&!(p?.t>t)){p={t,n};store.set('pats',p)}}catch{}
+ const on=!!p?.n?.length;$('pat').hidden=on;$('ps').hidden=!on;if(!on)return;
+ const v=$('pat').value.trim(),ok=p.n.includes(v);$('ps').replaceChildren(new Option('اپنا نام چنیں',''),...p.n.map(x=>new Option(x,x)));$('ps').value=ok?v:'';if(!ok){$('pat').value='';store.set('pat','')}}
+$('ps').onchange=()=>{$('pat').value=$('ps').value;$('pat').oninput()};
+pats();addEventListener('hashchange',pats);addEventListener('storage',e=>{if(e.key==='iq-pats')pats()});
 const FK=[...K.filter(k=>k!=='note'&&k!=='pat'),'note'];
 $('fg').innerHTML=FK.map(k=>{if(AR.includes(k))return `<fieldset class="ar"><legend>${HEAD[K.indexOf(k)]}<i data-s="${k}"> *</i></legend><input type="hidden" id="f-${k}"><div>${['K','M','S','SF'].map((l,i)=>`<label>${l}<input class="n" id="f-${k}-${i}" inputmode="decimal" placeholder="0" autocomplete="off"></label>`).join('<b>-</b>')}</div></fieldset>`;const big=['seller','buyer','note'].includes(k),a=`id="f-${k}" autocomplete="off"`;return `<label class="${k==='note'?'w3':big?'w':''}">${HEAD[K.indexOf(k)]}<i data-s="${k}"> *</i>${k==='status'?`<select ${a}><option value="">چنیں</option>${ST.map(x=>`<option>${x}</option>`).join('')}</select>`:big?`<textarea ${a}></textarea>`:`<input ${a} ${LTR.has(k)?'class="n"':''} ${k==='type'?'list="ty"':''} ${DATES.has(k)?'placeholder="dd-mm-yyyy"':''} ${k==='no'||k==='qita'?'inputmode="numeric"':''}>`}</label>`}).join('');
 const fill=v=>{for(const k of FK){$('f-'+k).value=k==='status'?(v[k]==='-'?'-':stat(v[k])):DATES.has(k)?dmy(v[k]||''):v[k]||'';$('f-'+k).classList.toggle('q',(v.q||[]).includes(k))}spread();for(const k of AR)box(k,0).closest('fieldset').classList.toggle('q',(v.q||[]).includes(k))};

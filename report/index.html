@@ -17,19 +17,23 @@ button,.f{font:inherit;line-height:2.2;min-height:46px;border:1px solid #ffffff9
 .b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .f input{position:absolute;opacity:0;width:1px;height:1px}:focus-visible,.f:focus-within{outline:3px solid #ffd34d;outline-offset:2px}
 .ck{display:flex;gap:8px;align-items:center;min-height:44px}.ck input{width:20px;height:20px}
+#fl,.pn0{margin:12px max(16px,calc(50vw - 560px)) 0;background:#fff;border-radius:8px;padding:4px 14px}.pn0 button,.pn0 .f,#fl button{color:#0f5132;border-color:#0f513290;min-height:44px}#nf,#lk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0}#nn,#fl input{font:inherit;line-height:2;min-height:46px;border:1px solid #7a8a82;border-radius:6px;padding:0 10px}#nn{flex:1 1 220px;resize:vertical;field-sizing:content}#nf button,#ln{background:#0f5132;color:#fff!important}#lk span{flex:1 1 260px;font-size:14px}.rw{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border-top:1px solid #dfe6e2;padding:5px 0}#fl .rw:first-child{border:0}.rw bdi{flex:1 1 150px;overflow-wrap:anywhere}.rw .rm,#fl .rm{color:#9b1c1c;border-color:#9b1c1c70}.sub1{padding-inline-start:22px;font-size:14.5px}.wait{color:#8a5a00}#fl input{width:190px}
 #m{margin:0;padding:4px max(16px,calc(50vw - 560px)) 8px;background:#fff3c4}
 #tb{display:flex;flex-wrap:wrap;gap:8px;padding:14px max(16px,calc(50vw - 560px)) 0}
 #tb button{color:#0f5132;border-color:#0f5132;background:#fff}#tb button[aria-pressed=true]{background:#0f5132;color:#fff}
 .x{overflow-x:auto;padding:14px 0 50px}#o{width:1120px;margin:auto;background:#fff;box-shadow:0 2px 14px #0002}#o:empty{display:none}@media screen{#o{zoom:var(--s,1)}}
 [hidden]{display:none!important}
-@media print{@page{size:A4;margin:8mm}body{background:#fff}header,#m,#tb{display:none!important}.x{padding:0;overflow:visible}#o{box-shadow:none;zoom:var(--z,.65);margin:0 auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{@page{size:A4;margin:8mm}body{background:#fff}header,#m,#fl,.pn0,#tb{display:none!important}.x{padding:0;overflow:visible}#o{box-shadow:none;zoom:var(--z,.65);margin:0 auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <header><h1>انتقالات کی رپورٹ</h1>
-<div>ماسٹر فائل یا پٹواریوں کی Excel فائلیں چنیں، رپورٹ خود بن جائے گی۔ فائل کہیں نہیں بھیجی جاتی، سارا حساب اسی فون یا کمپیوٹر میں ہوتا ہے۔</div>
-<div class="b"><label class="f w">Excel فائلیں چنیں<input id="i" type="file" accept=".xlsx,.xls,.xlsm" multiple></label><label class="ck"><input type="checkbox" id="own">اس ڈیوائس کی ایپ والے اندراج بھی شامل کریں</label><a href="../">اندراج والی ایپ</a></div></header>
+<div>پہلے پٹواریوں کے نام لکھیں، پھر ہر پٹواری کی Excel فائل اس کے نام کے سامنے ڈالیں، رپورٹ خود بنتی جائے گی۔ نام اور فائلیں اسی فون یا کمپیوٹر میں محفوظ رہتی ہیں، کہیں نہیں بھیجی جاتیں۔</div>
+<div class="b"><label class="f">ماسٹر یا دوسری فائلیں ڈالیں<input id="i" type="file" accept=".xlsx,.xls,.xlsm" multiple></label><label class="ck"><input type="checkbox" id="own">اس ڈیوائس کی ایپ والے اندراج بھی شامل کریں</label><a href="../">اندراج والی ایپ</a></div></header>
 <p id="m" role="status" hidden></p>
+<section class="pn0"><form id="nf"><label for="nn">پٹواری کا نام</label><textarea id="nn" rows="1" placeholder="ایک نام، یا ہر سطر پر ایک نام"></textarea><button>شامل کریں</button></form>
+<div id="pl"></div><div id="lk" hidden><button id="ln" type="button">پٹواریوں کو بھیجنے والا لنک</button><span>اس لنک سے ایپ کھولنے والا صرف انہی ناموں میں سے اپنا نام چنے گا۔ نام بدلیں تو لنک دوبارہ بھیجیں۔</span></div></section>
+<div id="fl" hidden></div>
 <div id="tb" hidden><button data-r="0" aria-pressed="true">مکمل رپورٹ</button><button data-r="1" aria-pressed="false">نامکمل انتقالات</button><button data-r="2" aria-pressed="false">بقایا اور ترتیب</button><span style="flex:1"></span><button id="pr">پرنٹ یا PDF</button><button id="im">تصویر</button></div>
 <div class="x"><div id="o" class="R"></div></div>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -52,9 +56,9 @@ const n=x=>String(x??'').replace(/ٖ/g,'').replace(/\s+/g,' ').trim().replace(/�
 function read(name,buf){const wb=XLSX.read(buf,{type:'array',cellDates:true}),out=[];let found=false;
  for(const s of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:true,defval:null});
   const h=a.slice(0,6).findIndex(r=>r.some(c=>n(c)==='انتقال نمبر'));if(h<0)continue;found=true;
-  const ix=HD.map(t=>a[h].findIndex(c=>n(c)===n(t))),stem=name.replace(/\.[^.]+$/,'');
+  const ix=HD.map(t=>a[h].findIndex(c=>n(c)===n(t))),_=0;
   for(const r of a.slice(h+1)){const v=ix.map(i=>i<0?null:r[i]);if(v.slice(1,10).every(x=>x===null||String(x).trim()===''))continue;if(bl(v[0]))continue;
-   v[0]=/^\d+$/.test(String(v[0]).trim())?+v[0]:n(v[0]);v[10]=n(v[10])||(ix[10]<0?stem:'نام درج نہیں');out.push(v)}}
+   v[0]=/^\d+$/.test(String(v[0]).trim())?+v[0]:n(v[0]);v[10]=n(v[10])||(ix[10]<0?null:'نام درج نہیں');out.push(v)}}
  if(!found)throw Error('head');return out}
 const ty=(t,O)=>{if(bl(t))return'قسم درج نہیں';for(const k of['بیع','وراثت','ہبہ','تبادلہ','تملیک','فک مکفول'])if(t.startsWith(k))return k;if(/^فک (ال|آڑ|ا)ر[ہھ]ن/.test(t))return'فک الرہن';if(t==='فک'||t==='فک بذریعہ رجسٹری')return'فک مکفول';for(const k of['مکفول','رہن','وقف'])if(t.startsWith(k))return k;if(t==='منتقلی رقبہ'||t==='منسوخی رقبہ')return t;if(/^(درستگی نام|درستی نام)/.test(t))return'درستگی نام';return'دیگر'};
 const kf=k=>{if(bl(k))return'درج نہیں';k=k.replace(/[ِ ]/g,'');return k==='منظورشدہ'?'منظور شدہ':['نامنظورشدہ','غیرمنظورشدہ','نامنظور'].includes(k)?'نامنظور شدہ':k==='زیرفیصلہ'?'زیر فیصلہ':['منسوخشدہ','مسنوخشدہ','خارجشدہ'].includes(k)?'منسوخ شدہ':k==='ڈبلاندراج'?'ڈبل اندراج':'دیگر کیفیت'};
@@ -92,12 +96,35 @@ function left(R){const P=new Set(R.map(r=>r[0]).filter(a=>typeof a==='number'&&a
  const r2=Q.map((v,i)=>`<tr><td class="u">${K[i][1]}</td>${v.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')+`<tr class="s"><td class="u">کل</td>${[0,1,2,3].map(j=>`<td>${f(Q.reduce((t,v)=>t+v[j],0))}</td>`).join('')}</tr>`;
  return top('رپورٹ ترتیب انتقالات (اربن)',`پہلا نمبر <b>${lo}</b> &nbsp;·&nbsp; آخری نمبر <b>${hi}</b> &nbsp;·&nbsp; کل نمبر <b>${num(hi-lo+1)}</b> &nbsp;·&nbsp; ہو چکے <b>${num(Dn)}</b> &nbsp;·&nbsp; بقایا <b>${num(M)}</b>`)+`<h2>سلسلے، نمبر کی ترتیب سے</h2><table><thead><tr><th style="width:70px">نمبر</th><th>انتقال نمبر سے</th><th>انتقال نمبر تک</th><th class="u">حالت</th><th>ہو چکے</th><th>بقایا</th></tr></thead><tbody>${rows}</tbody></table><h2 style="margin-top:14px">پیٹرن: کتنے کتنے نمبروں کے سلسلے</h2><table><thead><tr><th class="u">سلسلہ</th><th>ہو چکے سلسلے</th><th>ہو چکے انتقالات</th><th>بقایا سلسلے</th><th>بقایا انتقالات</th></tr></thead><tbody>${r2}</tbody></table><h2 style="margin-top:14px">ہو چکے سلسلوں کے بیچ میں رہ جانے والے نمبر: <b>${S}</b></h2><div style="font-size:16px;line-height:2.3">${small.map(([a,b])=>a===b?`<b>${a}</b>`:`<span class="r"><b>${a}</b> تا <b>${b}</b></span>`).join('، ')||'کوئی نہیں'}</div>`}
 const own=()=>{try{return JSON.parse(localStorage.getItem('iq-rows')||'[]').map(r=>[/^\d+$/.test(r.no)?+r.no:n(r.no),r.kh,r.type,r.seller,r.a1,r.buyer,r.a2,r.note,r.status,r.date,n(r.pat)||'نام درج نہیں']).filter(v=>!bl(v[0]))}catch{return[]}};
-function show(){const R=files.flatMap(x=>x.rows).concat($('own').checked?own():[]);D=R;$('tb').hidden=!R.length;if(!R.length){$('o').innerHTML='';return}
+const stem=x=>x.replace(/\.[^.]+$/,''),rowsOf=x=>x.rows.map(r=>x.who?[...r.slice(0,10),x.who]:r[10]===null?[...r.slice(0,10),n(x.pat)||stem(x.file)]:r);
+const db=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('iq-report',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'name'});q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('f',m),r=f(t.objectStore('f'));t.oncomplete=()=>{q.result.close();ok(r.result)};t.onerror=t.onabort=()=>{q.result.close();no(t.error)}}});
+const put=x=>db('readwrite',s=>s.put(x)).then(()=>true,()=>false);
+let P=null;try{P=JSON.parse(localStorage.getItem('iq-plist'))}catch{}if(!P?.n)P={t:0,n:[]};
+const keep=()=>{P.t=Date.now();try{localStorage.setItem('iq-plist',JSON.stringify(P));localStorage.setItem('iq-pats',JSON.stringify(P))}catch{say('نام اس براؤزر میں محفوظ نہیں ہو سکے۔')}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cut=(t,q,f)=>{const b=el('button','rm',t);b.type='button';b.onclick=()=>{if(b.dataset.s)f();else{b.dataset.s=1;b.textContent=q;setTimeout(()=>{delete b.dataset.s;b.textContent=t},4000)}};return b};
+const gone=async l=>{files=files.filter(y=>!l.includes(y));for(const x of l)await db('readwrite',s=>s.delete(x.name)).catch(()=>{});say('');list();show()};
+const cnt=l=>num(new Set(l.flatMap(x=>x.rows.map(r=>r[0]))).size)+' انتقالات';
+function list(){const L=$('fl'),Q=$('pl'),o=files.filter(x=>!x.who);L.hidden=!o.length;L.textContent='';Q.textContent='';$('lk').hidden=!P.n.length;
+ for(const p of P.n){const f=files.filter(x=>x.who===p),d=el('div','rw'),l=el('label','f',f.length?'اور فائل ڈالیں':'فائل ڈالیں'),i=el('input');i.type='file';i.accept='.xlsx,.xls,.xlsm';i.multiple=true;i.setAttribute('aria-label',p+' کی فائل ڈالیں');i.onchange=()=>{const a=[...i.files];i.value='';take(a,p)};l.append(i);
+  d.append(el('bdi','',p),f.length?el('b','',cnt(f)):el('span','wait','فائل نہیں ڈالی'),l,cut('نام ہٹائیں',f.length?'نام اور فائل دونوں ہٹائیں؟':'واقعی ہٹائیں؟',()=>{P.n=P.n.filter(x=>x!==p);keep();gone(f)}));Q.append(d);
+  for(const x of f){const r=el('div','rw sub1');r.append(el('bdi','',x.file),el('span','',cnt([x])),cut('ہٹائیں','واقعی ہٹائیں؟',()=>gone([x])));Q.append(r)}}
+ for(const x of o){const d=el('div','rw');d.append(el('bdi','',x.file));if(x.rows.some(r=>r[10]===null)){const l=el('label','','نام پٹواری '),i=el('input');i.value=x.pat||'';i.placeholder=stem(x.file);i.onchange=()=>{x.pat=i.value;put(x);show()};l.append(i);d.append(l)}d.append(el('span','',cnt([x])),cut('ہٹائیں','واقعی ہٹائیں؟',()=>gone([x])));L.append(d)}}
+$('nf').onsubmit=e=>{e.preventDefault();const a=$('nn').value.split(/[\n،,]+/).map(n).filter(Boolean),b=[...new Set(a)].filter(x=>!P.n.includes(x));if(!a.length)return;$('nn').value='';if(b.length){P.n.push(...b);keep();list();say('')}else say('یہ نام پہلے سے درج ہے۔')};
+$('nn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('nf').requestSubmit()}};
+$('ln').onclick=async()=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify([P.t,...P.n])))b+=String.fromCharCode(c);const u=new URL('../',location.href).href+'#n='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ if(matchMedia('(pointer:coarse)').matches&&navigator.share)try{await navigator.share({url:u});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);say('لنک کاپی ہو گیا، WhatsApp میں پیسٹ کر کے بھیج دیں۔')}catch{say('لنک یہ ہے، اسے کاپی کریں: '+u)}};
+function show(){const R=[...files].sort((a,b)=>b.at-a.at).flatMap(rowsOf).concat($('own').checked?own():[]);D=R;$('tb').hidden=!R.length;if(!R.length){$('o').innerHTML='';return}
  $('o').innerHTML=[main,part,left][cur](R);for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',+b.dataset.r===cur)}
-$('i').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;say('فائلیں پڑھی جا رہی ہیں…');files=[];const bad=[];await new Promise(r=>setTimeout(r,60));
- for(const x of l)try{files.push({name:x.name,rows:read(x.name,await x.arrayBuffer())})}catch{bad.push(x.name)}
- show();say((bad.length?'یہ فائل نہیں پڑھی گئی، اس میں ”انتقال نمبر“ والا کالم نہیں ملا: '+bad.join('، ')+'۔ ':'')+(files.length?'پڑھی گئی: '+files.map(x=>x.name+' ('+num(x.rows.length)+' سطریں)').join('، '):''))};
+$('i').onchange=e=>{const l=[...e.target.files];e.target.value='';take(l,'')};
+async function take(l,who){if(!l.length)return;say('فائلیں پڑھی جا رہی ہیں…');const bad=[],add=[],rep=[],odd=new Set;let saved=true;await new Promise(r=>setTimeout(r,60));
+ for(const x of l)try{const rows=read(x.name,await x.arrayBuffer()),key=who+'|'+x.name,k=files.findIndex(y=>y.name===key),o={name:key,file:x.name,who,rows,at:Date.now(),pat:k<0?'':files[k].pat};if(who)for(const r of rows)if(r[10]!==null&&r[10]!==n(who)&&r[10]!=='نام درج نہیں')odd.add(r[10]);if(k<0){files.push(o);add.push(x.name)}else{files[k]=o;rep.push(x.name)}saved=await put(o)&&saved}catch{bad.push(x.name)}
+ list();show();const C=new Map;for(const p of new Set(files.map(f=>f.who||f.name)))for(const a of new Set(files.filter(f=>(f.who||f.name)===p).flatMap(f=>f.rows.map(r=>r[0]))))inc(C,a);const du=[...C.values()].filter(v=>v>1).length;
+ say([bad.length&&'یہ فائل نہیں پڑھی گئی، اس میں ”انتقال نمبر“ والا کالم نہیں ملا: '+bad.join('، '),add.length&&(who?who+' کی فائل شامل ہو گئی: ':'شامل ہو گئی: ')+add.join('، '),rep.length&&'پرانی کی جگہ نئی لگ گئی: '+rep.join('، '),odd.size&&'دھیان دیں، اس فائل کے اندر پٹواری کا نام یہ لکھا ہے: '+[...odd].slice(0,3).join('، ')+(odd.size>3?' وغیرہ':'')+'۔ گنتی '+who+' کے نام پر ہوئی ہے',du&&num(du)+' انتقال نمبر ایک سے زیادہ جگہ ہیں، مکمل رپورٹ کے کل میں ایک ہی بار گنے گئے',!saved&&'فائل اس براؤزر میں محفوظ نہیں ہو سکی، صفحہ بند کرنے پر دوبارہ ڈالنی پڑے گی'].filter(Boolean).join('۔ '))}
 $('own').onchange=()=>{show();if($('own').checked&&!own().length)say('اس ڈیوائس کی ایپ میں ابھی کوئی اندراج نہیں۔')};
+list();
+db('readonly',s=>s.getAll()).then(r=>{const h=new Set(files.map(x=>x.name));files=r.filter(x=>!h.has(x.name)).concat(files);list();show()},()=>{});
 for(const b of document.querySelectorAll('[data-r]'))b.onclick=()=>{cur=+b.dataset.r;show()};
 const NM=['Intiqalat Report','Incomplete Intiqalat Report','Remaining Intiqalat Report'],day=()=>{const d=new Date;return d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear()};
 const tall=()=>{const s=$('o').style.getPropertyValue('--s');$('o').style.setProperty('--s',1);const h=$('o').scrollHeight;$('o').style.setProperty('--s',s);return h},size=()=>$('o').style.setProperty('--s',Math.min(1,innerWidth/1120));size();addEventListener('resize',size);
