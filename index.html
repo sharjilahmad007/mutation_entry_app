@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>انتقال آواز سے</title>
+<title>اندراج ریکارڈ انتقال</title>
 <meta name="theme-color" content="#1f3a9e">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;700&display=swap">
@@ -23,7 +23,7 @@ button{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-
 <body>
 <style>
 header{background:var(--blue);color:#fff;padding:14px max(16px,calc(50vw - 640px)) 22px}
-#who{text-align:center;font-size:clamp(34px,7vw,60px);font-weight:700;line-height:1.9;margin:0 0 6px;overflow-wrap:anywhere}h1{font-size:32px;line-height:1.9;margin:0}
+h1{font-size:clamp(28px,4.6vw,52px);line-height:1.9;margin:0 0 6px;text-align:center;overflow-wrap:anywhere;text-wrap:balance}#who{display:inline-block}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
 #mic{width:148px;height:148px;border-radius:50%;border:0;background:#fff;color:#1f3a9e;font-weight:700;font-size:18px;line-height:1.9;padding:0}
 #mic svg{display:block;margin:0 auto 2px;width:46px;height:46px}
@@ -38,10 +38,10 @@ header{background:var(--blue);color:#fff;padding:14px max(16px,calc(50vw - 640px
 #msg{background:var(--hi);color:var(--ink);padding:6px max(16px,calc(50vw - 640px)) 10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .acts button{background:transparent;color:#fff;border:1px solid #ffffff80;border-radius:8px;min-height:44px;padding:0 16px 4px;cursor:pointer;line-height:2.4}
-@media(max-width:620px){.top{grid-template-columns:minmax(0,1fr);justify-items:center}.top>div{width:100%}h1{font-size:26px}}
+@media(max-width:620px){.top{grid-template-columns:minmax(0,1fr);justify-items:center}.top>div{width:100%}}
 </style>
 <header>
-<h1>انتقال آواز سے</h1><p id="who" aria-live="polite" hidden></p>
+<h1>اندراج ریکارڈ انتقال <bdi id="who"></bdi></h1>
 <div class="top">
 <button id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7"/></svg><span id="mict">بولنا شروع کریں</span></button>
 <div>
@@ -71,8 +71,6 @@ details{border-block:1px solid var(--rule);padding:4px 0}summary{cursor:pointer;
 <p class="foot">key مفت بنتی ہے: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> کھولیں، اپنے Gmail سے داخل ہوں، Create API key دبائیں اور کاپی کر لیں۔ ہر شخص اپنی key بنائے، کسی کو نہ دے۔ key صرف اسی فون یا کمپیوٹر میں رہتی ہے۔</p></details>
 <div class="set">
 <label>پٹواری کا نام، ہر انتقال میں خود لگے گا<input id="pat" autocomplete="off" placeholder="نام لکھیں"><select id="ps" hidden></select></label>
-<label>کیفیت، اگر نہ بولی جائے<select id="dst"><option value="">خالی رہے</option><option>منظور شدہ</option><option>نامنظور شدہ</option><option>منسوخ شدہ</option><option>زیر فیصلہ</option></select></label>
-<label>تاریخ فیصلہ، اگر نہ بولی جائے<input id="ddt" type="date" class="n"></label>
 </div>
 <details class="type"><summary>بولنے کے بجائے لکھ کر یا پیسٹ کر کے</summary><label for="txt">ایک یا زیادہ انتقالات</label><textarea id="txt"></textarea><button id="send" class="pri">درج کریں</button></details>
 <div class="tools"><input id="q" type="search" placeholder="نمبر یا نام تلاش کریں" aria-label="تلاش"><button id="xl" class="pri">Excel فائل</button><button id="cp">Google Sheet کے لیے کاپی</button><button id="un">آخری مٹانا واپس</button></div>
@@ -177,8 +175,7 @@ async function run(j){
     if(!r.a2)r.a2=r.a1;if(!r.a1)r.a1=r.a2;r.note=r.note||'-';r.status=r.date='-';r.pat=base.pat;r.q=r.q.filter(k=>!['no','note','status','date'].includes(k))}
    else base=r;
    if(!r.cont)r.status=stat(r.status);
-   if(!r.cont&&!r.status&&$('dst').value){r.status=$('dst').value;r.q=r.q.filter(k=>k!=='status')}
-   if(r.cont);else if(pend(r)){r.date=r.date||'-';r.q=r.q.filter(k=>k!=='date')}else if(!r.date&&$('ddt').value){r.date=$('ddt').value;r.q=r.q.filter(k=>k!=='date')}
+   if(r.cont);else if(pend(r)){r.date=r.date||'-';r.q=r.q.filter(k=>k!=='date')}
    if(!r.cont)r.pat=$('pat').value.trim();
    if(!r.cont&&r.no&&[...rows.values()].some(o=>o.no===r.no)){r.q.push('no');say('انتقال '+r.no+' پہلے سے درج ہے۔ دونوں رکھے ہیں، دیکھ لیں۔')}
    if(heir(r.type))for(const k of['a1','a2']){r[k]=r[k]||'-';if(r[k]==='-')r.q=r.q.filter(x=>x!==k)}
@@ -272,7 +269,7 @@ $('send').onclick=()=>{if(!named()||!keyed())return;const t=$('txt').value.trim(
 $('demo').onclick=()=>keyed()&&['انتقال نمبر پچاس ہزار ایک کیبل نمبر اٹھتیس بیس نام بایا احمد دین ول کریم بخش قوم رائیں نام مشتری سلیم اختر ول نور محمد قوم کھوکھر رقبہ تین مرلے بے بذریعہ رجسٹری منظور شدہ اکتیس آٹھ دو ہزار بارہ','پچاس ہزار دو کیورڈ نمبر دس چونتیس وراثت نام بایا غلام رسول ولد شیر محمد قوم بھٹی مشتری مسمات زینب بی بی ایک بٹا آٹھ حصہ بیوہ محمد اکمل محمد اجمل پسران بحصہ برابر غلام رسول قوم بھٹی منظور شدہ آٹھ نو دو ہزار بارہ','پچاس ہزار تین کیون نمبر ایک نام بایا ارشد علی ولد برکت علی قوم مغل نام مشتری شازیہ پروین زوجہ عمران علی قوم راجپوت رقبہ دو مرلے ساڑھے چار سو سائی بے بذریعہ رجسٹری منظور شدہ اکتیس آٹھ دو ہزار بارہ فرد بے جاری ہے پندرہ چار دو ہزار بائیس کو'].forEach(t=>add(t));
 $('q').oninput=draw;
 $('un').onclick=async()=>{if(gone){const g=gone;gone=null;for(const r of g)rows.set(r.id,r);for(const r of g)await save(r)}};
-for(const i of['pat','dst','ddt']){$(i).value=store.get(i,'');$(i).oninput=()=>{store.set(i,$(i).value);if(i==='pat'&&$('msg').textContent.startsWith('پہلے پٹواری'))say('')}}
+for(const i of['pat']){$(i).value=store.get(i,'');$(i).oninput=()=>{store.set(i,$(i).value);if(i==='pat'&&$('msg').textContent.startsWith('پہلے پٹواری'))say('')}}
 
 /* ---------- hand entry and edit form ---------- */
 let editing=null,under=null;const AR=['a1','a2'],box=(k,i)=>$('f-'+k+'-'+i),four=[0,1,2,3];
@@ -283,12 +280,12 @@ function pats(){let p=store.get('pats',null);
  const on=!!p?.n?.length;$('pat').hidden=on;$('ps').hidden=!on;if(!on)return;
  const v=$('pat').value.trim(),ok=p.n.includes(v);$('ps').replaceChildren(new Option('اپنا نام چنیں',''),...p.n.map(x=>new Option(x,x)));$('ps').value=ok?v:'';if(!ok){$('pat').value='';store.set('pat','')}}
 $('ps').onchange=()=>{$('pat').value=$('ps').value;$('pat').dispatchEvent(new Event('input'))};
-const who=()=>{const v=$('pat').value.trim();$('who').textContent=v;$('who').hidden=!v},pw=()=>{pats();who()};
+const who=()=>{const v=$('pat').value.trim();$('who').textContent=v&&'('+v+')'},pw=()=>{pats();who()};
 $('pat').addEventListener('input',who);pw();addEventListener('hashchange',pw);addEventListener('storage',e=>{if(e.key==='iq-pats')pw()});
 const FK=[...K.filter(k=>k!=='note'&&k!=='pat'),'note'];
 $('fg').innerHTML=FK.map(k=>{if(AR.includes(k))return `<fieldset class="ar"><legend>${HEAD[K.indexOf(k)]}<i data-s="${k}"> *</i></legend><input type="hidden" id="f-${k}"><div>${['K','M','S','SF'].map((l,i)=>`<label>${l}<input class="n" id="f-${k}-${i}" inputmode="decimal" placeholder="0" autocomplete="off"></label>`).join('<b>-</b>')}</div></fieldset>`;const big=['seller','buyer','note'].includes(k),a=`id="f-${k}" autocomplete="off"`;return `<label class="${k==='note'?'w3':big?'w':''}">${HEAD[K.indexOf(k)]}<i data-s="${k}"> *</i>${k==='status'?`<select ${a}><option value="">چنیں</option>${ST.map(x=>`<option>${x}</option>`).join('')}</select>`:big?`<textarea ${a}></textarea>`:`<input ${a} ${LTR.has(k)?'class="n"':''} ${k==='type'?'list="ty"':''} ${DATES.has(k)?'placeholder="dd-mm-yyyy"':''} ${k==='no'||k==='qita'?'inputmode="numeric"':''}>`}</label>`}).join('');
 const fill=v=>{for(const k of FK){$('f-'+k).value=k==='status'?(v[k]==='-'?'-':stat(v[k])):DATES.has(k)?dmy(v[k]||''):v[k]||'';$('f-'+k).classList.toggle('q',(v.q||[]).includes(k))}spread();for(const k of AR)box(k,0).closest('fieldset').classList.toggle('q',(v.q||[]).includes(k))};
-const blank=()=>{const l=sorted().at(-1);return{no:l&&/^\d+$/.test(l.no)?String(+l.no+1):'',type:'بیع بذریعہ رجسٹری',note:'-',status:$('dst').value,date:$('dst').value===ST[3]?'-':$('ddt').value}};
+const blank=()=>{const l=sorted().at(-1);return{no:l&&/^\d+$/.test(l.no)?String(+l.no+1):'',type:'بیع بذریعہ رجسٹری',note:'-',status:'',date:''}};
 const mark=m=>{for(const k of FK)(AR.includes(k)?box(k,0).closest('fieldset'):$('f-'+k)).classList.toggle('no',m.includes(k))};
 const stars=()=>{const n=need({type:$('f-type').value,status:$('f-status').value,cont:!!(under||editing?.cont)});for(const e of document.querySelectorAll('#fg [data-s]'))e.hidden=!n.includes(e.dataset.s)};
 function form(r,b){editing=r||null;under=b||null;const c=!!(b||r?.cont),o=$('f-status').querySelector('[value="-"]');if(c&&!o)$('f-status').append(new Option('-','-'));if(!c)o?.remove();$('ft').textContent=b?'انتقال '+b.no+' کی ایک اور کھیوٹ':r?'انتقال '+(r.no||'')+' میں درستگی':'ہاتھ سے نیا انتقال';$('fn').hidden=!!r;$('f-no').readOnly=c;$('fe').hidden=true;$('f-a2').dataset.auto='';fill(b?{no:b.no,type:b.type,seller:b.seller,buyer:b.buyer,note:'-',status:'-',date:'-'}:r||blank());if(!$('dlg').open)$('dlg').showModal();mark([]);stars();$('dlg').scrollTop=0;const f=$(c?'f-kh':'f-no');f.focus();f.select()}
@@ -304,7 +301,7 @@ async function put(){const v={pat:editing?editing.pat||'':under?under.pat:$('pat
 $('hand').onclick=()=>{if(!named())return;if(listening)$('mic').click();form()};
 $('ff').onsubmit=async e=>{e.preventDefault();if(await put())$('dlg').close()};
 $('fn').onclick=async()=>{if(await put())form()};
-$('f-type').oninput=stars;$('f-status').onchange=()=>{const p=$('f-status').value===ST[3],d=dmy($('ddt').value);if(p&&(!$('f-date').value||$('f-date').value===d))$('f-date').value='-';if(!p&&$('f-date').value==='-')$('f-date').value=d;stars()};$('fg').addEventListener('input',e=>{const f=e.target.closest('.no');if(f)f.classList.remove('no')});
+$('f-type').oninput=stars;$('f-status').onchange=()=>{const p=$('f-status').value===ST[3],d='';if(p&&!$('f-date').value)$('f-date').value='-';if(!p&&$('f-date').value==='-')$('f-date').value=d;stars()};$('fg').addEventListener('input',e=>{const f=e.target.closest('.no');if(f)f.classList.remove('no')});
 $('fk').onclick=async()=>{const r=await put();if(r)form(null,rows.get(same(r)[0].id))};
 $('fc').onclick=()=>$('dlg').close();
 for(const k of AR)for(const i of four){const b=box(k,i);
