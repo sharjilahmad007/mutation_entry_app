@@ -23,7 +23,7 @@ button{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-
 <body>
 <style>
 header{background:var(--blue);color:#fff;padding:14px max(16px,calc(50vw - 640px)) 22px}
-h1{font-size:32px;line-height:1.9;margin:0}
+#who{text-align:center;font-size:clamp(34px,7vw,60px);font-weight:700;line-height:1.9;margin:0 0 6px;overflow-wrap:anywhere}h1{font-size:32px;line-height:1.9;margin:0}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
 #mic{width:148px;height:148px;border-radius:50%;border:0;background:#fff;color:#1f3a9e;font-weight:700;font-size:18px;line-height:1.9;padding:0}
 #mic svg{display:block;margin:0 auto 2px;width:46px;height:46px}
@@ -41,7 +41,7 @@ h1{font-size:32px;line-height:1.9;margin:0}
 @media(max-width:620px){.top{grid-template-columns:minmax(0,1fr);justify-items:center}.top>div{width:100%}h1{font-size:26px}}
 </style>
 <header>
-<h1>انتقال آواز سے</h1>
+<h1>انتقال آواز سے</h1><p id="who" aria-live="polite" hidden></p>
 <div class="top">
 <button id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7"/></svg><span id="mict">بولنا شروع کریں</span></button>
 <div>
@@ -282,8 +282,9 @@ function pats(){let p=store.get('pats',null);
  const m=location.hash.match(/^#n=([\w-]+)/);if(m)try{const [t,...n]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(n.length&&n.every(x=>typeof x==='string')&&!(p?.t>t)){p={t,n};store.set('pats',p)}}catch{}
  const on=!!p?.n?.length;$('pat').hidden=on;$('ps').hidden=!on;if(!on)return;
  const v=$('pat').value.trim(),ok=p.n.includes(v);$('ps').replaceChildren(new Option('اپنا نام چنیں',''),...p.n.map(x=>new Option(x,x)));$('ps').value=ok?v:'';if(!ok){$('pat').value='';store.set('pat','')}}
-$('ps').onchange=()=>{$('pat').value=$('ps').value;$('pat').oninput()};
-pats();addEventListener('hashchange',pats);addEventListener('storage',e=>{if(e.key==='iq-pats')pats()});
+$('ps').onchange=()=>{$('pat').value=$('ps').value;$('pat').dispatchEvent(new Event('input'))};
+const who=()=>{const v=$('pat').value.trim();$('who').textContent=v;$('who').hidden=!v},pw=()=>{pats();who()};
+$('pat').addEventListener('input',who);pw();addEventListener('hashchange',pw);addEventListener('storage',e=>{if(e.key==='iq-pats')pw()});
 const FK=[...K.filter(k=>k!=='note'&&k!=='pat'),'note'];
 $('fg').innerHTML=FK.map(k=>{if(AR.includes(k))return `<fieldset class="ar"><legend>${HEAD[K.indexOf(k)]}<i data-s="${k}"> *</i></legend><input type="hidden" id="f-${k}"><div>${['K','M','S','SF'].map((l,i)=>`<label>${l}<input class="n" id="f-${k}-${i}" inputmode="decimal" placeholder="0" autocomplete="off"></label>`).join('<b>-</b>')}</div></fieldset>`;const big=['seller','buyer','note'].includes(k),a=`id="f-${k}" autocomplete="off"`;return `<label class="${k==='note'?'w3':big?'w':''}">${HEAD[K.indexOf(k)]}<i data-s="${k}"> *</i>${k==='status'?`<select ${a}><option value="">چنیں</option>${ST.map(x=>`<option>${x}</option>`).join('')}</select>`:big?`<textarea ${a}></textarea>`:`<input ${a} ${LTR.has(k)?'class="n"':''} ${k==='type'?'list="ty"':''} ${DATES.has(k)?'placeholder="dd-mm-yyyy"':''} ${k==='no'||k==='qita'?'inputmode="numeric"':''}>`}</label>`}).join('');
 const fill=v=>{for(const k of FK){$('f-'+k).value=k==='status'?(v[k]==='-'?'-':stat(v[k])):DATES.has(k)?dmy(v[k]||''):v[k]||'';$('f-'+k).classList.toggle('q',(v.q||[]).includes(k))}spread();for(const k of AR)box(k,0).closest('fieldset').classList.toggle('q',(v.q||[]).includes(k))};
